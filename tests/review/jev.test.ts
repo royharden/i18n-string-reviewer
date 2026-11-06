@@ -19,8 +19,11 @@ describe('experimental Jev composition (test sources; execution deferred)', () =
     // what_bug_this_catches: missing, extra, misnumbered or non-finite answers must fail closed rather than imply a clean item.
     const valid = quietProbabilities(1);
     expect(() => validateJevProbabilities(valid, 1)).not.toThrow();
-    for (const bad of [{ ...valid, q0: Number.NaN }, { ...valid, q0: Infinity }, { ...valid, q0: -0.01 },
-      { ...valid, q0: 1.01 }, { ...valid, q5: 0 }, { q0: 0, q1: 0, q2: 0, q3: 0, q99: 0 }, {}]) {
+    const badCases: ReadonlyArray<Readonly<Record<string, number>>> = [
+      { ...valid, q0: Number.NaN }, { ...valid, q0: Infinity }, { ...valid, q0: -0.01 },
+      { ...valid, q0: 1.01 }, { ...valid, q5: 0 }, { q0: 0, q1: 0, q2: 0, q3: 0, q99: 0 }, {},
+    ];
+    for (const bad of badCases) {
       expect(() => validateJevProbabilities(bad, 1)).toThrow('invalid_jev_probabilities');
     }
   });

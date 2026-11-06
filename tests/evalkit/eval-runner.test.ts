@@ -2,6 +2,7 @@
 import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { auditRawProposals, consumeHeldoutLock, createMeteredTransport, HELDOUT_LOCK, HELP, independentInvariant, main, parseEvalArgs, safeError, sourceKey } from '../../scripts/eval.ts';
 import type { TransportEvent } from '../../scripts/eval.ts';
@@ -31,7 +32,8 @@ describe('CLI authorization and immutable heldout location', () => {
     for (const flag of ['--force', '--rerun', '--root', '--output-dir', '--manifest', '--lock', '--cache-dir']) expect(() => parseEvalArgs([flag], {})).toThrow('unknown_option');
     expect(() => parseEvalArgs(['--live', '--live'], {})).toThrow('duplicate_option');
     expect(() => parseEvalArgs(['--split', 'all'], {})).toThrow('invalid_split');
-    expect(HELDOUT_LOCK.replace(/\\/gu, '/')).toMatch(/\/i18n-string-reviewer\/results\/heldout\.lock$/u);
+    const packageRoot = fileURLToPath(new URL('../../', import.meta.url));
+    expect(HELDOUT_LOCK).toBe(join(packageRoot, 'results', 'heldout.lock'));
     expect(HELP).toContain('--split dev|heldout');
   });
   it('requires explicit finite positive cap, required key and known pinned model before evaluation', async () => {

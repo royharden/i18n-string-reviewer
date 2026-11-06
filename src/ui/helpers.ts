@@ -48,7 +48,10 @@ export function downloadText(fileName: string, text: string, type = 'application
   const url = URL.createObjectURL(new Blob([text], { type: `${type};charset=utf-8` }));
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = fileName.replace(/[\\/:*?"<>|\u0000-\u001f]/gu, '_');
+  anchor.download = Array.from(fileName, (ch) => {
+    const code = ch.codePointAt(0) ?? 0;
+    return code <= 0x1f || '\\/:*?"<>|'.includes(ch) ? '_' : ch;
+  }).join('');
   document.body.append(anchor);
   anchor.click();
   anchor.remove();

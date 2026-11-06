@@ -99,7 +99,7 @@ describe('comparePlaceholders', () => {
 
   it('reports missing and extra as a multiset', () => {
     const d = cmp('{a} {a} {b}', '{a} {c}');
-    expect(d.missing.sort()).toEqual(['brace:a', 'brace:b']);
+    expect([...d.missing].sort()).toEqual(['brace:a', 'brace:b']);
     expect(d.extra).toEqual(['brace:c']);
   });
 
