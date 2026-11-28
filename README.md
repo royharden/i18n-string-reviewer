@@ -4,21 +4,20 @@ Review locale JSON, inspect deterministic and optional model findings, decide wh
 
 ## Construction status
 
-**Source-complete for Dirty Mode construction — runtime unverified.** M1–M6 deterministic checks, synthetic corpus, review UI, gated exports, live integration, reviewer contracts and evaluation source passed separate static subagent reviews. Optional tier-B and experimental measurement cuts are documented in [LIMITATIONS.md](docs/LIMITATIONS.md).
+**Locally tested; backend and evaluation unverified.** M1–M6 deterministic checks, synthetic corpus, review UI, gated exports, live integration, reviewer contracts and evaluation source are in place. Optional tier-B and experimental measurement cuts are documented in [LIMITATIONS.md](docs/LIMITATIONS.md).
 
-No dependencies have been installed; no application, test suite, lint, typecheck, build, browser, database or provider call has run. Static checks consist of source tracing and TypeScript type-stripping/syntax parsing. They do not resolve imports, type-check, or parse TSX. There is **no lockfile**. This repo is **not import-ready until D1**, followed by D2 and the remaining applicable checks in [deferred validation](docs/DEFERRED-VALIDATION.md).
+Dependencies are locked in `package-lock.json`. On 2026-11-28 `npm test` passed 536 tests across 61 files and `npm run build` (typecheck + Vite) passed. No database, provider call or evaluation has run; see [deferred validation](docs/DEFERRED-VALIDATION.md) for the remaining checks.
 
-## Try it after validation is authorized
-
-From this inner repository, first follow D1/D2. Then:
+## Try it
 
 ```sh
+npm ci
 npm run dev
 npm run demo
 npm run eval
 ```
 
-The intended default is mock mode, with synthetic fixtures and no API keys or network. These commands have not been run during construction. A successful future install/build alone will not verify the backend.
+The intended default is mock mode, with synthetic fixtures and no API keys or network. A successful install/build alone does not verify the backend.
 
 ## Data and architecture
 
@@ -40,6 +39,6 @@ What the table proves: structural recall shows the rules fire on known mutation 
 
 ## Development
 
-Exact dependency pins are unverified until installation. Declared commands: `npm run typecheck`, `npm run typecheck:node`, `npm run lint`, `npm test`, `npm run build`. `node scripts/syntax-check.mjs <directory>` is syntax-only and does not execute application/test modules.
+Commands: `npm run typecheck`, `npm run typecheck:node`, `npm run lint`, `npm test`, `npm run build`. `node scripts/syntax-check.mjs <directory>` is syntax-only and does not execute application/test modules.
 
-Coding agents authored the source and fixtures. Independent subagents reviewed construction statically; runtime validation is deferred. See [VENDORED.md](VENDORED.md) for prior-art concepts; no third-party source was copied. MIT — [LICENSE](LICENSE).
+Coding agents authored the source and fixtures. Independent subagents reviewed construction statically; backend and evaluation validation is deferred. See [VENDORED.md](VENDORED.md) for prior-art concepts; no third-party source was copied. MIT — [LICENSE](LICENSE).
