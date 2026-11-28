@@ -87,7 +87,7 @@ export interface RulingsParseResult {
 export function parseRulingsJsonl(text: string): RulingsParseResult {
   const rulings: Ruling[] = [];
   const errors: RulingParseError[] = [];
-  const lines = text.replace(/^﻿/u, '').split(/\r?\n/u);
+  const lines = text.replace(/^\uFEFF/u, '').split(/\r?\n/u);
   lines.forEach((raw, i) => {
     const line = raw.trim();
     if (line.length === 0) return;

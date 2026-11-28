@@ -62,7 +62,9 @@ export function checkPluralBranches(
     extra.push(s);
   }
   const missing = required.filter((c) => !present.has(c));
-  return { missing, extra: sortCategories(extra).concat(extra.filter((e) => !isPluralCategory(e)).sort()) };
+  const known = sortCategories(extra);
+  const unknown = extra.filter((entry) => !isPluralCategory(entry)).sort();
+  return { missing, extra: [...known, ...unknown] };
 }
 
 // --- i18next plural suffix families (`key_one`, `key_other`, `key_ordinal_few`, …) ---

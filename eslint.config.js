@@ -32,12 +32,24 @@ export default tseslint.config(
   {
     // The core library must run unchanged in the browser, Node and Deno.
     files: ['src/core/**/*.ts'],
+    ignores: ['src/core/callledger/budget.ts', 'src/core/callledger/ledger.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
         { patterns: ['node:*', 'react', 'react-dom', '@supabase/*', '../../lib/*', '../../ui/*'] },
       ],
       'no-restricted-globals': ['error', 'window', 'document', 'process', 'Deno', 'localStorage', 'sessionStorage', 'Buffer'],
+    },
+  },
+  {
+    // Node eval journal. Filesystem locks cannot run in the browser or Deno core.
+    files: ['src/core/callledger/budget.ts', 'src/core/callledger/ledger.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: ['react', 'react-dom', '@supabase/*', '../../lib/*', '../../ui/*'] },
+      ],
+      'no-restricted-globals': ['error', 'window', 'document', 'Deno', 'localStorage', 'sessionStorage'],
     },
   },
   {

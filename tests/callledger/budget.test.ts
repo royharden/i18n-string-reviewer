@@ -14,7 +14,7 @@ afterEach(async () => { await Promise.all(directories.splice(0).map((path) => rm
 async function directory(): Promise<string> {
   const path = await mkdtemp(join(tmpdir(), 's34-budget-')); directories.push(path); return path;
 }
-function meta(estimateUsd = 0.4, requestId = randomUUID(), attempt = 0): ReservationMetadata {
+function meta(estimateUsd = 0.4, requestId: string = randomUUID(), attempt = 0): ReservationMetadata {
   return { requestId, attempt, provider: 'mock', modelId: 'mock-v1', promptHash: 'a'.repeat(64),
     questionIds: ['q0'], priceTableVersion: 'test-20261024', estimateUsd };
 }

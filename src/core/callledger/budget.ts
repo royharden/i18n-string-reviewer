@@ -206,6 +206,8 @@ export async function withBudgetSession<T>(config: BudgetConfig, work: (session:
   // EEXIST refuses immediately. Never unlink a lock that this invocation did not create.
   const lock = await open(lockPath, 'wx', 0o600);
   let session: Session | undefined;
+  let outcome: { done: false } | { done: true; value: T } = { done: false };
+  let cleanupError: unknown;
   try {
     await lock.writeFile(token, 'utf8'); await lock.sync();
     let state: Journal;
@@ -221,14 +223,25 @@ export async function withBudgetSession<T>(config: BudgetConfig, work: (session:
     // Recovery is durable before any new callback. Unknown reservations retain their full charge.
     await atomicWrite(journalPath, state);
     session = new Session(state, journalPath, clock);
-    return await work(session);
+    outcome = { done: true, value: await work(session) };
   } finally {
     try { await session?.finish(); }
     finally {
       await lock.close();
       // Cooperative ownership check: a replaced/changed file is never removed by this session.
-      if (await readFile(lockPath, 'utf8') !== token) throw new Error('Budget lock ownership changed; lock left untouched');
-      await unlink(lockPath);
+      // A throw here would hide the work error, so the failure is reported after finally.
+      try {
+        if (await readFile(lockPath, 'utf8') !== token) {
+          cleanupError = new Error('Budget lock ownership changed; lock left untouched');
+        } else {
+          await unlink(lockPath);
+        }
+      } catch (error) {
+        cleanupError ??= error;
+      }
     }
   }
+  if (!outcome.done) throw new Error('Budget session ended before its work finished');
+  if (cleanupError !== undefined) throw cleanupError;
+  return outcome.value;
 }
